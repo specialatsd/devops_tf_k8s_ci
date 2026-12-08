@@ -160,8 +160,8 @@ L infra
 
 # 인프라 구성 실행
 ```
-terraform -chdir=./infra init
-terraform -chdir=./infra fmt
-terraform -chdir=./infra validate
-terraform -chdir=./infra plan
+terraform -chdir=./devops_tf_k8s_ci/infra init
+terraform -chdir=./devops_tf_k8s_ci/infra fmt
+terraform -chdir=./devops_tf_k8s_ci/infra validate
+terraform -chdir=./devops_tf_k8s_ci/infra plan
 ```

@@ -2,7 +2,7 @@
 # EKS 정보
 # ───────────────────────────
 output "aws_region" {
-    value = var.aws_region
+  value = var.aws_region
 }
 output "cluster_name" {
   value = aws_eks_cluster.main.name
@@ -34,7 +34,7 @@ output "rds_endpoint" {
 }
 
 output "rds_port" {
-    value = aws_db_instance.mysql.port
+  value = aws_db_instance.mysql.port
 }
 
 output "rds_db_name" {
