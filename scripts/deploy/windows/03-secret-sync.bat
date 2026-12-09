@@ -4,11 +4,11 @@ chcp 65001 >nul
 
 for %%I in ("%~dp0..\..\..") do set "PROJECT_ROOT=%%~fI"
 set "INFRA_DIR=%PROJECT_ROOT%\infra"
-if not defined APP_NAMESPACE set "APP_NAMESPACE=ai-cp2-15"
+if not defined APP_NAMESPACE set "APP_NAMESPACE=ai-cp2-06"
 if not defined PYTHON_CMD set "PYTHON_CMD=python"
 
-set "SECRET_JSON_FILE=%TEMP%\ai-cp2-15-rds-secret-%RANDOM%.json"
-set "DB_ENV_FILE=%TEMP%\ai-cp2-15-rds-env-%RANDOM%.txt"
+set "SECRET_JSON_FILE=%TEMP%\ai-cp2-06-rds-secret-%RANDOM%.json"
+set "DB_ENV_FILE=%TEMP%\ai-cp2-06-rds-env-%RANDOM%.txt"
 
 call :terraform_output AWS_REGION aws_region || goto :error
 call :terraform_output CLUSTER_NAME cluster_name || goto :error
