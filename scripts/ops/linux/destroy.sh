@@ -1,26 +1,28 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INFRA_DIR="${ROOT_DIR}/infra"
-APP_NAMESPACE="${APP_NAMESPACE:-ai-cp2-06}"
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+INFRA_DIR="${PROJECT_ROOT}/infra"
+APP_NAMESPACE="${APP_NAMESPACE:-ai-cp2-15}"
+AWS_REGION=""
+CLUSTER_NAME=""
 
-if command -v terraform >/dev/null 2>&1 && [[ -d "${INFRA_DIR}/.terraform" ]]; then
+if command -v terraform >/dev/null 2>&1; then
   AWS_REGION="$(terraform -chdir="${INFRA_DIR}" output -raw aws_region 2>/dev/null || true)"
   CLUSTER_NAME="$(terraform -chdir="${INFRA_DIR}" output -raw cluster_name 2>/dev/null || true)"
-
-  if [[ -n "${AWS_REGION}" && -n "${CLUSTER_NAME}" ]] && command -v aws >/dev/null 2>&1; then
-    aws eks update-kubeconfig --region "${AWS_REGION}" --name "${CLUSTER_NAME}" >/dev/null 2>&1 || true
-  fi
 fi
 
-# Ingress를 먼저 삭제하여 Auto Mode가 ALB와 보안 그룹을 정리하게 한다.
+if [[ -n "${AWS_REGION}" && -n "${CLUSTER_NAME}" ]] && command -v aws >/dev/null 2>&1; then
+  aws eks update-kubeconfig --region "${AWS_REGION}" --name "${CLUSTER_NAME}" >/dev/null 2>&1 || true
+fi
+
+# Ingress를 먼저 삭제해 EKS Auto Mode가 ALB 관련 리소스를 정리하도록 한다.
 if command -v kubectl >/dev/null 2>&1 && kubectl cluster-info >/dev/null 2>&1; then
   ALB_HOST="$(kubectl get ingress public-alb -n "${APP_NAMESPACE}" \
     -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null || true)"
-
   ALB_ARN=""
-  if [[ -n "${ALB_HOST}" && -n "${AWS_REGION:-}" ]] && command -v aws >/dev/null 2>&1; then
+
+  if [[ -n "${ALB_HOST}" && -n "${AWS_REGION}" ]] && command -v aws >/dev/null 2>&1; then
     ALB_ARN="$(aws elbv2 describe-load-balancers \
       --region "${AWS_REGION}" \
       --query "LoadBalancers[?DNSName=='${ALB_HOST}'].LoadBalancerArn | [0]" \
