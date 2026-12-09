@@ -103,37 +103,37 @@ variable "db_username" {
 
 variable "github_owner_id" {
   description = "Github Repo Owner Number ID"
-  type = string
+  type        = string
 }
 
 variable "github_ci_repository_id" {
   description = "Github Repo Number ID"
-  type = string
+  type        = string
 }
 
 variable "github_owner" {
   description = "깃 소유주"
-  type = string
+  type        = string
 }
 
 variable "github_ci_repository" {
   description = "저장소명"
-  type = string
+  type        = string
 }
 
 variable "github_ci_branch" {
   description = "대상 브런치"
-  type = string
+  type        = string
 }
 
 variable "create_github_oidc_provider" {
   description = "AWS 계정에서 Github OIDC Provider를 생성할 지 여부, 이미 있으면 false로 세팅"
-  type    = bool
-  default = false
+  type        = bool
+  default     = false
 }
 
 variable "enable_github_actions_ci" {
   description = "Github Actions OIDC, ECR Push Role 생성"
-  type    = bool
-  default = true
+  type        = bool
+  default     = true
 }
