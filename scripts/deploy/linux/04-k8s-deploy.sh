@@ -5,7 +5,7 @@ set -Eeuo pipefail
 # 향후 이 kubectl apply 역할은 Argo CD가 대신한다.
 SOURCE_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 INFRA_DIR="${SOURCE_REPO_ROOT}/infra"
-DEFAULT_GITOPS_REPO_DIR="$(cd "${SOURCE_REPO_ROOT}/.." && pwd)/tf-k8s-cd"
+DEFAULT_GITOPS_REPO_DIR="$(cd "${SOURCE_REPO_ROOT}/.." && pwd)/devops_tf_k8s_cd"
 GITOPS_REPO_DIR="${GITOPS_REPO_DIR:-${DEFAULT_GITOPS_REPO_DIR}}"
 GITOPS_MANIFEST_TEMPLATE="${GITOPS_MANIFEST_TEMPLATE:-${GITOPS_REPO_DIR}/apps/ai-cp2-15/legacy/app.yaml.tpl}"
 RENDERER="${SOURCE_REPO_ROOT}/tools/render_manifest.py"

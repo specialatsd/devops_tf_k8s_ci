@@ -4,7 +4,7 @@ chcp 65001 >nul
 
 rem ============================================================
 rem Windows Kubernetes manual deployment helper.
-rem Uses tf-k8s-cd\k8s\overlays\dev Kustomize structure.
+rem Uses devops_tf_k8s_cd\k8s\overlays\dev Kustomize structure.
 rem If CHANGE_ME placeholders remain, a temporary copy is patched
 rem with Terraform ECR outputs. The CD repository is not modified.
 rem ============================================================
@@ -13,7 +13,7 @@ for %%I in ("%~dp0..\..\..") do set "SOURCE_REPO_ROOT=%%~fI"
 set "INFRA_DIR=%SOURCE_REPO_ROOT%\infra"
 
 if not defined GITOPS_REPO_DIR (
-  for %%I in ("%SOURCE_REPO_ROOT%\..\tf-k8s-cd") do set "GITOPS_REPO_DIR=%%~fI"
+  for %%I in ("%SOURCE_REPO_ROOT%\..\devops_tf_k8s_cd") do set "GITOPS_REPO_DIR=%%~fI"
 )
 
 set "K8S_SOURCE_DIR=%GITOPS_REPO_DIR%\k8s"
@@ -137,7 +137,7 @@ echo         %SOURCE_KUSTOMIZATION%
 echo.
 echo Expected repositories:
 echo   parent\tf-k8s-ci
-echo   parent\tf-k8s-cd
+echo   parent\devops_tf_k8s_cd
 call :cleanup
 exit /b 1
 
