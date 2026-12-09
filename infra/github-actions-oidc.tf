@@ -21,10 +21,13 @@ output "aws_partition" {
 # 위의값 기준으로 OIDC 발급하는 공급자의 arn 생성
 locals {
   github_actions_oidc_provider_arn = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/token.actions.githubusercontent.com"
+  
+  # IAM Role에서 사용가능한 repo 주소(github)/브런치를 지정(소유자, 저장소, 브런치)
+  # 해당 정보가 일치할때 처리되도록 설정
+  github_actions_ci_subject = "repo:${var.github_owner}@${var.github_owner_id}/${var.github_ci_repository}@${var.github_ci_repository_id}:ref:refs/heads/${var.github_ci_branch}"
 }
 
-# IAM Role에서 사용가능한 repo 주소(github)/브런치를 지정(소유자, 저장소, 브런치)
-# 해당 정보가 일치할때 처리되도록 설정
+
 
 output "github_actions_oidc_provider_arn" {
   # "aws"

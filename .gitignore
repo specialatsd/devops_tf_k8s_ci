@@ -4,6 +4,7 @@
 *.tfstate.*
 *.tfplan
 crash.log
+*.tfvars
 
 # Secrets and local configuration
 *.pem
