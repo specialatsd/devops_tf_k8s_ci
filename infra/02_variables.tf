@@ -96,3 +96,17 @@ variable "db_username" {
   description = "RDS 관리자명"
   type        = string
 }
+
+# ──────────────────────────────
+# OIDC
+# ──────────────────────────────
+
+variable "github_owner_id" {
+  description = "Github Repo Owner Number ID"
+  type = string
+}
+
+variable "github_ci_repository_id" {
+  description = "Github Repo Number ID"
+  type = string
+}

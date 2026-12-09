@@ -158,10 +158,55 @@ L infra
    L github-actions-oidc.tf
 ```
 
+- Git 관련 id 조회
+```
+# 설치
+# 윈도우        
+   winget install --id GitHub.cli
+# 맥        
+   brew install gh
+# 로그인
+gh auth login
+---
+Github.com
+Login with a web browser
+Authenticate Git with your GitHub credentials? Yes
+One-time code (DEFE-DB49) copied to clipboard
+Press Enter to open https://github.com/login/device in your browser... <- 엔터
+브라우저 가동 -> One-time code 입력 -> 엔터(동의) -> 이메일 인증코드 -> 코드 복사 -> 입력
+
+# 최종조회
+gh api repos/본인깃이름/devops_tf_k8s_ci --jq "{owner_id: .owner.id, repository_id: .id, created_at: .created_at}"
+```
+
+
 # 인프라 구성 실행
 ```
-terraform -chdir=./devops_tf_k8s_ci/infra init
-terraform -chdir=./devops_tf_k8s_ci/infra fmt
-terraform -chdir=./devops_tf_k8s_ci/infra validate
-terraform -chdir=./devops_tf_k8s_ci/infra plan
+terraform -chdir=./infra init
+terraform -chdir=./infra fmt
+terraform -chdir=./infra validate
+terraform -chdir=./infra plan
 ```
+
+# CI/CD 동작 FLOW
+- ci
+   - devops_tf_k8s_ci의 apps의 web/was 수정/추가개발 진행
+   - devops_tf_k8s_ci에서 push/pr
+   - github action 작동
+      - ci 서버에서 일련의 잡 처리
+         - 단위테스트, 검사 일반적인 작업
+         - 이미지 생성 (태그값 업데이트)
+         - oidc 인증 발급 -> ecr 로그인
+         - ecr에 새로 만든 이미지 push
+         - ecr에 업로드가 완료됐는지 체크
+         - devops_tf_k8s_cd 원격 저장소(github)의 특정파일(kustomization.yaml) 정보 수정(업데이트)
+         - 완료
+
+- cd
+   - ArgoCD가 특정 주기로 특정파일(kustomization.yaml) 감시(모니터링)
+   - 변화가 감지 확인
+      - ecr 이미지를 기반으로 쿠버네티스의 pod를 순차 교체함 (배포)
+      - 완료
+
+- 사용자 > 새로고침 > 업데이트 사항 확인할 수 있음
+   - 무중단 업데이트 성립

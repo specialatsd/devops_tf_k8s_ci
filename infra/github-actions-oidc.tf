@@ -23,7 +23,8 @@ locals {
   github_actions_oidc_provider_arn = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/token.actions.githubusercontent.com"
 }
 
-# 
+# IAM Role에서 사용가능한 repo 주소(github)/브런치를 지정(소유자, 저장소, 브런치)
+# 해당 정보가 일치할때 처리되도록 설정
 
 output "github_actions_oidc_provider_arn" {
   # "aws"
