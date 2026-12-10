@@ -319,3 +319,73 @@ chmod +x ./project.sh
 
       newTag:8644d535a625
    ```
+
+   6. 중간 점검
+      - pod 확인
+      ```
+         # 특정 네임스페이스 안에 존재하는 파드 조회
+         kubectl get pods -n ai-cp2-06
+      ```
+      - Ingresss, ALB 주소 획득
+      ```
+         kubectl get ingress -n ai-cp2-06
+         ---
+         k8s-aicp206-publical-c9f42199e7-1735255061.ap-southeast-1.elb.amazonaws.com 
+      ```
+
+      7. devops_tf_k8s_cd에서 ArgoCD 설치
+      - 설치 -> 클러스터에 ns 생성하고 -> argo cd 관련 pod 생성 배포
+      ```
+         # cmd
+         scripts\bootstrap-cd.bat specialatsd/devops_tf_k8s_cd
+         
+      ```
+      - pod 확인
+      ```
+         kubectl get pods -n argocd
+         ---
+         NAME                                               READY   STATUS    RESTARTS   AGE
+         argocd-application-controller-0                    1/1     Running   0          107s
+         argocd-applicationset-controller-8d6865b7f-kkspz   1/1     Running   0          109s
+         argocd-dex-server-74bbf47cf6-q9nkd                 1/1     Running   0          108s
+         argocd-notifications-controller-84798f79-8thdh     1/1     Running   0          108s
+         argocd-redis-79db4b8976-48xm9                      1/1     Running   0          108s
+         argocd-repo-server-5fcf7766cd-z66qn                1/1     Running   0          108s
+         argocd-server-978b68fb7-m4l8s                      1/1     Running   0          108s
+      ```
+      - argocd 대시보드 구동 > devops_tf_k8s_cd의 접근할 수 있는 저장소 owner의 토큰 등록
+         - 대시보드 구동
+         ```
+            # 윈도우
+            scripts\open-argocd.bat
+            # 맥
+            ./scripts/open-argocd.sh
+         ```
+            - 서비스 가동 > 브라우저 자동 접속 > http라서 차단 > 고급 > localhost접속 (맨한단) 클릭
+            - 로그인
+               ```
+               Argo CD URL      : https://localhost:8080
+               Argo CD Username : admin
+               Argo CD Password : jdxon-ZAN1O6DDY3
+               ```
+            - 토큰 등록
+               - 메뉴 이동
+                  ```
+                  Settings
+                     L Repositories
+                        L CONNECT REPO
+                  ```
+
+               - Via Http/Https 선택
+                  ```
+                  - 입력 > connect
+                  ---
+                  Type
+                     git
+                     Repository URL
+                     https://github.com/specialatsd/devops_tf_k8s_cd.git
+                     Project
+                     ai-cp2-06
+                     Name
+                     pat
+                  ```
