@@ -158,22 +158,23 @@ L infra
    L github-actions-oidc.tf
 ```
 
-- Git 관련 id 조회
+- git 관련 id 조회
 ```
 # 설치
-# 윈도우        
+## 윈도우        
    winget install --id GitHub.cli
-# 맥        
+## 맥        
    brew install gh
 # 로그인
 gh auth login
 ---
-Github.com
+GitHub.com
 Login with a web browser
-Authenticate Git with your GitHub credentials? Yes
-One-time code (DEFE-DB49) copied to clipboard
-Press Enter to open https://github.com/login/device in your browser... <- 엔터
-브라우저 가동 -> One-time code 입력 -> 엔터(동의) -> 이메일 인증코드 -> 코드 복사 -> 입력
+HTTPS
+Authenticate Git with your GitHub credentials? (Y/n) y
+One-time code (A218-9B14) copied to clipboard
+Press Enter to open https://github.com/login/device in your browser... < 엔터
+브라우저 가동  -> A218-9B14 복사해서 입력 -> 엔터(동의) -> 이메일 인증코드 -> 이메일 복사 -> 입력
 
 # 최종조회
 gh api repos/본인깃이름/devops_tf_k8s_ci --jq "{owner_id: .owner.id, repository_id: .id, created_at: .created_at}"
@@ -187,15 +188,16 @@ terraform -chdir=./infra fmt
 terraform -chdir=./infra validate
 terraform -chdir=./infra plan
 ```
-# 스크립트
-- 기본 인프라구성, 최초 ecr 푸시등 행위 초기 작업
+
+# 스크립트 (bat파일은 CRLF 형식 필수 체크)
+- 기본 인프라구성, 최초 ecr 푸시등 행위 초기 작업, 1회성 (인프라가 변경되면 다시 진행)
 ```
 # project.bat deploy -> deploy-all.bat 
 # -> 01-infra-apply.bat       (인프라 구성)
 # -> 02-image-build-push.bat  (도커 이미지 생성 -> ecr 푸시)
-# -> 03-secret-sync.bat       (비번 보안, 시크릿 관리자 세팅)
+# -> 03-secret-sync.bat       (비번, 보안, 시크랏 관리자 세팅)
 # -> 04-k8s-deploy.bat        (쿠버네티스 구성 -> CD 저장소에 위치)
-./project.bat deploy
+project.bat deploy
 
 # project.sh deploy -> deploy-all.sh 
 # -> 01-infra-apply.sh -> 02-image-build-push.sh -> 03-secret-sync.sh -> 04-k8s-deploy.sh
@@ -203,26 +205,46 @@ chmod +x ./project.sh
 ./project.sh deploy
 ```
 
-
-# CI/CD 동작 FLOW
+# ci/CD 동작 FLOW
 - ci
    - devops_tf_k8s_ci의 apps의 web/was 수정/추가개발 진행
    - devops_tf_k8s_ci에서 push/pr
    - github action 작동
       - ci 서버에서 일련의 잡 처리
          - 단위테스트, 검사 일반적인 작업
-         - 이미지 생성 (태그값 업데이트)
+         - 이미지 생성 (태그값 업데이트) 
          - oidc 인증 발급 -> ecr 로그인
          - ecr에 새로 만든 이미지 push
-         - ecr에 업로드가 완료됐는지 체크
+         - ecr에 업로드가 완료됬는지 체크
          - devops_tf_k8s_cd 원격 저장소(github)의 특정파일(kustomization.yaml) 정보 수정(업데이트)
          - 완료
 
 - cd
-   - ArgoCD가 특정 주기로 특정파일(kustomization.yaml) 감시(모니터링)
+   - Argo CD가 특정 주기로 특정파일(kustomization.yaml) 감시(모니터링)
    - 변화가 감지 확인
       - ecr 이미지를 기반으로 쿠버네티스의 pod를 순차 교체함 (배포)
       - 완료
 
-- 사용자 > 새로고침 > 업데이트 사항 확인할 수 있음
+- 사용자 > 새로고침 > 업데이트 사항 확인할수 있다
    - 무중단 업데이트 성립
+
+
+# OIDC 관련 공급자 반복 발급시 (트레블슈팅)
+```
+│ Error: creating IAM OIDC Provider: operation error IAM: CreateOpenIDConnectProvider, https response error StatusCode: 409, RequestID: 473a905e-5d37-48c0-86b1-d82a2b0f5e0c, EntityAlreadyExists: An OIDC provider with the URL https://token.actions.githubusercontent.com already exists. Review the existing providers and resolve the duplicate before trying again.
+│ 
+│   with aws_iam_openid_connect_provider.github_actions[0],
+│   on github-actions-oidc.tf line 42, in resource "aws_iam_openid_connect_provider" "github_actions":
+│   42: resource "aws_iam_openid_connect_provider" "github_actions" {
+
+오류 발생 => false로 변경후 다시 시도
+```
+
+# 최종 연동 절차
+1. 인프라 구성, 이미지 배포. rds 비번 처리, 쿠버네티스 구성
+   ```
+      # devops_tf_k8s_ci에서 아래 명령어 진행
+      project.bat deploy
+   ```
+2. devops_tf_k8s_c1에서 gitaction 조정 (.github/workflows/ci.yml)
+3. devops_tf_k8s_cd에서 gitaction 구성 (.github/workflows/validate.yml)

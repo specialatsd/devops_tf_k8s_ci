@@ -6,6 +6,11 @@ resource "aws_eks_cluster" "main" {
   # 구성옵션 (자동 관리 옵션 세팅, 직접세팅 x)
   bootstrap_self_managed_addons = false
 
+  # import한 클러스터는 이 값을 AWS에서 읽어 오지 못해 true로 기록됨 -> 재생성 방지
+  lifecycle {
+    ignore_changes = [bootstrap_self_managed_addons]
+  }
+
   # eks 클러스터 이름
   name = local.cluster_name
 
