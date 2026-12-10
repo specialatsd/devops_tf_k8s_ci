@@ -251,14 +251,14 @@ chmod +x ./project.sh
    # 공급자 정보 확인
    aws iam list-open-id-connect-providers
    ---
-   {                                                                                                                                            
-    "OpenIDConnectProviderList": [
-        {
-            "Arn": "arn:aws:iam::827913617635:oidc-provider/token.actions.githubusercontent.com",
-            "IsTrustedIdentityPropagationEnabled": false
-        }
-    ]
-}
+   {                                                                                                                
+      "OpenIDConnectProviderList": [
+         {
+               "Arn": "arn:aws:iam::827913617635:oidc-provider/token.actions.githubusercontent.com",
+               "IsTrustedIdentityPropagationEnabled": false
+         }
+      ]
+   }
    ```
 3. devops_tf_k8s_c1에서 gitaction 조정 (.github/workflows/ci.yml)
    - fmt 조정
@@ -268,8 +268,41 @@ chmod +x ./project.sh
    - ci 정보 세팅
       ```
       # setup-ci.bat [OWNER/REPO] [--auto-approve]
-      setup-ci.bat specialatsd/devops_tf_k8s_ci --auto-approve
+      setup-ci.bat edu2ucoc/devops_tf_k8s_ci --auto-approve
 
-      ./setup-ci.sh specialatsd/devops_tf_k8s_ci --auto-approve
+      ./setup-ci.sh edu2ucoc/devops_tf_k8s_ci --auto-approve
       ```
+3. ci.yml에 등장하는 CD쪽 엑세스 관련 정보 세팅
+   - vars.CD_REPOSITORY
+      - https://github.com/edu2ucoc/devops_tf_k8s_ci/settings/variables/actions
+      - variables > `New repository variable` 클릭
+      - 입력
+         ```
+         CD_REPOSITORY
+         ---
+         specialatsd/devops_tf_k8s_cd
+         ```
+      
+
+   - secrets.CD_REPOSITORY_TOKEN
+      - 토큰 발급 
+         ```
+            GitHub 프로필
+               └── Settings
+                     └── Developer settings
+                        └── Personal access tokens
+                              └── Fine-grained tokens
+                                    └── Generate new token
+         ```
+         - 제목, 설명, repo 지정, 만료시간
+         - 퍼미션 : contents (read and write), metadata (read-only)
+      - https://github.com/specialatsd/devops_tf_k8s_ci/settings/variables/actions      
+      - Secrets > `New repo...`
+      - 입력
+            ```
+            CD_REPOSITORY_TOKEN
+            ---
+            git.....
+            ```
+      - `add secret` 클릭
 4. devops_tf_k8s_cd에서 gitaction 구성 (.github/workflows/validate.yml)
