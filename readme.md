@@ -306,3 +306,16 @@ chmod +x ./project.sh
             ```
       - `add secret` 클릭
 4. devops_tf_k8s_cd에서 gitaction 구성 (.github/workflows/validate.yml)
+
+5. ci push 완료 후
+   ```
+      # ci에서는
+      git rev-parse HEAD --short=12 HEAD
+      ---
+      8644d535a625ca19efacf8b31c4fc783f274e4d3
+   ```
+   ```
+      # cd에서는 /k8s/overlays/dev/kustomization.yaml
+
+      newTag:8644d535a625
+   ```
