@@ -261,4 +261,15 @@ chmod +x ./project.sh
 }
    ```
 3. devops_tf_k8s_c1에서 gitaction 조정 (.github/workflows/ci.yml)
+   - fmt 조정
+      ```
+      terraform -chdir=infra fmt -recursive
+      ```
+   - ci 정보 세팅
+      ```
+      # setup-ci.bat [OWNER/REPO] [--auto-approve]
+      setup-ci.bat specialatsd/devops_tf_k8s_ci --auto-approve
+
+      ./setup-ci.sh specialatsd/devops_tf_k8s_ci --auto-approve
+      ```
 4. devops_tf_k8s_cd에서 gitaction 구성 (.github/workflows/validate.yml)
