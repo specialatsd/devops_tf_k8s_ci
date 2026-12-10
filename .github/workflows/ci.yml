@@ -1,27 +1,37 @@
+# workflow 이름
 name: Application CI
 
+# 트리거, 이벤트 발동
 on:
+  # pr, push 해당
   pull_request:
-    branches: [main]
+    branches: [main] # 브런치 main 한정
+    # 변화된 위치 제한 (apps: 콘텐츠, infra: 인프라 변경, scripts/ci/ 스크립트 변경, ci.yml 변경)
     paths:
       - "apps/**"
       - "infra/**"
       - "scripts/ci/**"
       - ".github/workflows/ci.yml"
   push:
-    branches: [main]
+    branches: [main] # 브런치 main 한정
     paths:
       - "apps/**"
       - "infra/**"
       - "scripts/ci/**"
       - ".github/workflows/ci.yml"
+  # gitaction에서 수동으로 실행 허용
   workflow_dispatch:
 
+# workflow 중복 실행 제어
 concurrency:
+  # 동일한 git ref 값을 기준으로 실행 구성 대상
   group: application-ci-${{ github.ref }}
+  # 이전 실행이 진행중인데 신규 진입 -> 취소
   cancel-in-progress: true
 
+# 잡
 jobs:
+  # 검증
   validate:
     name: Validate source and infrastructure
     runs-on: ubuntu-latest
@@ -29,31 +39,43 @@ jobs:
       contents: read
 
     steps:
+      # CI서버에 소스 다운로드
       - name: Checkout tf-k8s-ci
         uses: actions/checkout@v7
-
+      
+      # CI서버에 테라폼 설치
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "1.15.8"
           terraform_wrapper: false
 
+      # validate.sh 실행 검증 시작
       - name: Validate Terraform and application containers
         run: bash scripts/ci/linux/validate.sh
 
+  # 빌드 -> 푸시 (ECR : 로그인, 푸시 -> OIDC 토큰 발행) (web/was 각각 진행 - 병렬처리 - matrix 기능 활용)
   build-and-push:
+    # Build and push web, Build and push was 2개의 작업이 네이밍
     name: Build and push ${{ matrix.app }}
+    # 사전에 반드시 validate 완결외어야 한다(성공)
     needs: validate
-
+    # pr는 대상 아님, push 혹은 사이트에 버튼(수동)
     if: github.event_name != 'pull_request'
 
     runs-on: ubuntu-latest
+    # 필요한 권한
     permissions:
+      # 소스코드 읽기
       contents: read
+      # GitHub OIDC 토큰 발급 요청 권한 -> AWS IAM ROLE에 임시 자격 증명 발급 가지고 있어야 함
       id-token: write
 
+    # 전략 (병렬 처리)
     strategy:
+      # 둘 중 하나가 실패해도 다른 잡은 취소 x
       fail-fast: false
+      # 병렬 작업 정의
       matrix:
         app: [web, was]
 
@@ -167,6 +189,8 @@ jobs:
             echo "- Moving tag: \`${{ steps.image.outputs.latest_image }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
   
+  # cd의 원격저장소의 ku..yml에 기술된 web/was 이미지의 태그값 업데이트
+  # cd가 준비된 후에 해당 잡을 활성화 함(이전에는 주석 처리)
   update-cd:
     name: Update tf-k8s-cd image tags
     needs: build-and-push
